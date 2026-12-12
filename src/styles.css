@@ -594,3 +594,49 @@ body{background:var(--milk);color:var(--ink);font-family:"DM Sans",Arial,sans-se
   .button:hover,.header-cta:hover{transform:none}
 }
 
+/* Softer, more natural color transitions in decorative facade visuals */
+.art-oak{
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.16),transparent 38%,rgba(72,49,29,.08)),
+    linear-gradient(125deg,#c7a27c 0%,#d1b18d 24%,#bd946c 48%,#d4b895 73%,#b88d65 100%);
+}
+.art-oak .art-panel{
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.18),transparent 45%,rgba(72,49,29,.06)),
+    linear-gradient(125deg,#d2b18a 0%,#c59a70 30%,#d5b894 58%,#bd9168 82%,#d0ae85 100%);
+}
+.art-walnut{
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.08),transparent 42%,rgba(20,12,7,.1)),
+    linear-gradient(125deg,#604635 0%,#806047 26%,#6b4c37 51%,#947052 76%,#604532 100%);
+}
+.art-walnut .art-panel{
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.09),transparent 48%,rgba(20,12,7,.08)),
+    linear-gradient(125deg,#78563e 0%,#916b4c 28%,#76543d 53%,#a17a57 78%,#79573f 100%);
+}
+.art-olive{
+  background:linear-gradient(130deg,#929078 0%,#aaa78a 35%,#9a987d 68%,#c0b99e 100%);
+}
+.art-olive .art-panel{
+  background:linear-gradient(120deg,#858568 0%,#a3a080 38%,#929174 70%,#b5ad90 100%);
+}
+.art-graphite{
+  background:linear-gradient(130deg,#8b857e 0%,#aaa49b 38%,#99938b 70%,#c2bbb1 100%);
+}
+.art-graphite .art-panel{
+  background:linear-gradient(120deg,#66615b 0%,#817a72 40%,#706b65 72%,#999188 100%);
+}
+.art-sand{
+  background:linear-gradient(130deg,#cbb9a3 0%,#e0d2c0 38%,#d3c1aa 72%,#e9dfd2 100%);
+}
+.art-sand .art-panel{
+  background:linear-gradient(120deg,#e9dece 0%,#d2bea6 42%,#e1d2be 76%,#c9b49b 100%);
+}
+.art-clay{
+  background:linear-gradient(130deg,#b9a38e 0%,#d3c1ae 38%,#c2ad98 72%,#e0d1c1 100%);
+}
+.art-clay .art-panel{
+  background:linear-gradient(120deg,#d8c6b3 0%,#bda58e 42%,#d1bda8 76%,#ad9278 100%);
+}
+
