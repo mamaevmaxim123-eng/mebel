@@ -263,7 +263,7 @@ function App() {
         <span className="eyebrow">ФИЛОСОФИЯ ФАБРИКИ</span>
         <h2>Красота — в точности.<br /><em>Характер — в деталях.</em></h2>
         <p>Фасад задаёт настроение мебели. Поэтому важны не только цвет и форма, но и ощущение поверхности, точность линий и качество исполнения.</p>
-        <a href="#production" className="statement-link">Узнать о подходе <ArrowUpRight size={16} /></a>
+        <button type="button" className="statement-link" onClick={() => navigate("production")}>Узнать о подходе <ArrowUpRight size={16} /></button>
       </section>
       </>}
       {activePage === "materials" && <>
