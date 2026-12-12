@@ -524,3 +524,73 @@ body{background:var(--milk);color:var(--ink);font-family:"DM Sans",Arial,sans-se
   .main-nav button{min-height:43px;padding:0 14px;text-align:left;border-radius:8px}
   .main-nav button.active:before{left:14px;right:auto;width:24px;bottom:5px}
 }
+
+/* Subtle motion system: smooth entrances, hover feedback and modal transitions */
+:root{
+  --motion-ease:cubic-bezier(.22,.68,0,1);
+}
+.tab-page{
+  animation:pageEnter .48s var(--motion-ease) both;
+}
+@keyframes pageEnter{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.site-header{
+  transition:background-color .3s ease,box-shadow .3s ease,border-color .3s ease;
+}
+.header-cta,.button,.text-link,.statement-link,.production-contact,
+.footer-nav-button,.main-nav button,.category-tabs button,.filter-toggle{
+  transition:color .25s ease,background-color .25s ease,border-color .25s ease,
+    box-shadow .25s ease,transform .25s var(--motion-ease);
+}
+.button:hover,.header-cta:hover{transform:translateY(-2px)}
+.button:active,.header-cta:active,.main-nav button:active{transform:translateY(0) scale(.98)}
+.category-card,.advantage-card,.product-card,.work-tile{
+  transition:transform .35s var(--motion-ease),box-shadow .35s ease;
+}
+.category-card:hover,.advantage-card:hover,.product-card:hover{
+  transform:translateY(-5px);
+}
+.category-art .facade-art,.product-image .facade-art,.work-tile .facade-art{
+  transition:transform .7s var(--motion-ease);
+}
+.category-card:hover .category-art .facade-art,
+.product-card:hover .product-image .facade-art,
+.work-tile:hover .facade-art{
+  transform:scale(1.045);
+}
+.product-open{
+  transition:transform .3s var(--motion-ease),background-color .25s ease,color .25s ease,box-shadow .25s ease;
+}
+.product-card:hover .product-open{transform:translate(-2px,-2px)}
+.logo-mark{transition:transform .45s var(--motion-ease)}
+.logo:hover .logo-mark,.logo-button:hover .logo-mark{transform:rotate(135deg)}
+.modal-backdrop{animation:backdropIn .25s ease both}
+.product-modal{animation:modalIn .38s var(--motion-ease) both}
+@keyframes backdropIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.mobile-toggle{transition:transform .2s ease,color .2s ease}
+.mobile-toggle:active{transform:scale(.92)}
+@supports (animation-timeline:view()){
+  .section-heading,.category-card,.advantage-card,.product-card,.work-tile,
+  .production-copy,.request-copy,.request-form,.intro-strip,.statement-section>*{
+    animation:contentReveal .65s var(--motion-ease) both;
+    animation-timeline:view();
+    animation-range:entry 0% entry 28%;
+  }
+  @keyframes contentReveal{
+    from{opacity:.25;transform:translateY(22px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .tab-page,.modal-backdrop,.product-modal,
+  .section-heading,.category-card,.advantage-card,.product-card,.work-tile,
+  .production-copy,.request-copy,.request-form,.intro-strip,.statement-section>*{
+    animation:none!important;
+  }
+  .category-card:hover,.advantage-card:hover,.product-card:hover,
+  .button:hover,.header-cta:hover{transform:none}
+}
+
