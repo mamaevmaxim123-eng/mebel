@@ -63,7 +63,7 @@ function Header() {
           {links.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
         </nav>
         <div className="header-actions">
-          <a className="header-phone" href="tel:+79528372106">+7 952 837 21 06</a>
+          <a className="header-phone" href="tel:+79000000000">+7 9000000000</a>
           <a className="header-cta" href="#request">Связаться с нами <ArrowUpRight size={15} /></a>
           <button className="mobile-toggle" onClick={() => setOpen(!open)} aria-label={open ? "Закрыть меню" : "Открыть меню"}>
             {open ? <X size={21} /> : <Menu size={21} />}
@@ -134,7 +134,7 @@ function RequestForm() {
           <p>Расскажите, какие фасады вам интересны. Мы сможем обсудить материалы, варианты исполнения и детали вашего проекта.</p>
           <div className="request-contact">
             <span>МОЖНО СВЯЗАТЬСЯ НАПРЯМУЮ</span>
-            <a href="tel:+79528372106">+7 952 837 21 06 <ArrowUpRight size={16} /></a>
+            <a href="tel:+79000000000">+7 9000000000 <ArrowUpRight size={16} /></a>
           </div>
         </div>
 
@@ -310,7 +310,7 @@ function App() {
           <p>Мебельная фабрика Элина — производство мебельных фасадов. Здесь будут представлены материалы, направления ассортимента и возможности производства.</p>
           <div className="production-points"><div><Sparkles size={18} /><span>Разнообразие материалов и отделок</span></div><div><Ruler size={18} /><span>Решения для разных мебельных проектов</span></div><div><Layers3 size={18} /><span>Внимание к форме и фактуре</span></div></div>
           <div className="workshop"><span className="workshop-icon"><MoveUpRight size={18} /></span><div><small>НАШЕ ПРОИЗВОДСТВО</small><strong>Цех в пгт. Яблоновский</strong></div></div>
-          <a className="production-contact" href="tel:+79528372106">Позвонить: +7 952 837 21 06 <ArrowUpRight size={16} /></a>
+          <a className="production-contact" href="tel:+79000000000">Позвонить: +7 9000000000 <ArrowUpRight size={16} /></a>
         </div>
       </section>
 
@@ -320,7 +320,7 @@ function App() {
         <span className="eyebrow">МЕБЕЛЬНАЯ ФАБРИКА ЭЛИНА</span>
         <h2>Начните с <em>формы.</em></h2>
         <p>Изучите направления и найдите решение для своего проекта.</p>
-        <div className="closing-actions"><a className="button button-light" href="#catalog">Перейти в каталог <ArrowUpRight size={16} /></a><a className="closing-phone" href="tel:+79528372106">+7 952 837 21 06</a></div>
+        <div className="closing-actions"><a className="button button-light" href="#catalog">Перейти в каталог <ArrowUpRight size={16} /></a><a className="closing-phone" href="tel:+79000000000">+7 9000000000</a></div>
       </section>
     </main>
 
@@ -328,7 +328,7 @@ function App() {
       <div className="footer-main"><div className="footer-brand"><Logo /><p>Мебельные фасады.<br />Материалы, фактуры и характер.</p></div>
         <div className="footer-column"><span>НАВИГАЦИЯ</span><a href="#top">Главная</a><a href="#catalog">Каталог</a><a href="#materials">Материалы</a><a href="#works">Наши работы</a><a href="#production">Производство</a></div>
         <div className="footer-column"><span>КАТАЛОГ</span>{categories.map(c => <a key={c.id} href="#catalog" onClick={() => setActiveCategory(c.id)}>{c.title}</a>)}</div>
-        <div className="footer-location"><span>ПРОИЗВОДСТВО И КОНТАКТЫ</span><strong>Цех в пгт. Яблоновский</strong><a className="footer-phone" href="tel:+79528372106">+7 952 837 21 06</a><p>Свяжитесь с нами, чтобы обсудить ваш проект и условия сотрудничества.</p></div>
+        <div className="footer-location"><span>ПРОИЗВОДСТВО И КОНТАКТЫ</span><strong>Цех в пгт. Яблоновский</strong><a className="footer-phone" href="tel:+79000000000">+7 9000000000</a><p>Свяжитесь с нами, чтобы обсудить ваш проект и условия сотрудничества.</p></div>
       </div>
       <div className="footer-bottom"><span>© 2026 Мебельная фабрика Элина. Все права защищены.</span><span>Презентационная версия сайта</span><a href="#top">Наверх ↑</a></div>
     </footer>
