@@ -396,3 +396,18 @@ body{background:var(--milk);color:var(--ink);font-family:"DM Sans",Arial,sans-se
   max-width:1180px;
   margin:0 auto;
 }
+
+
+/* Match the contained page width used on the Home tab */
+.request-section.section-pad{
+  width:100%;
+  max-width:1600px;
+  margin:0 auto;
+  padding-left:clamp(22px,6vw,92px);
+  padding-right:clamp(22px,6vw,92px);
+}
+.request-section .request-layout{
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+}
