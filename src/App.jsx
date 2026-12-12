@@ -49,22 +49,25 @@ function Logo() {
 }
 
 
-function Header() {
+function Header({ activePage, onNavigate }) {
   const [open, setOpen] = useState(false);
   const links = [
-    ["Главная", "#top"], ["Каталог", "#catalog"], ["Материалы", "#materials"],
-    ["Наши работы", "#works"], ["Производство", "#production"]
+    ["Главная", "home"], ["Каталог", "catalog"], ["Материалы", "materials"],
+    ["Наши работы", "works"], ["Производство", "production"]
   ];
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Logo />
+        <button className="logo logo-button" onClick={() => onNavigate("home")} aria-label="На главную">
+          <span className="logo-mark"><i /><i /><i /></span>
+          <span className="logo-word">Элина<span>.</span><small>МЕБЕЛЬНАЯ ФАБРИКА</small></span>
+        </button>
         <nav className={`main-nav ${open ? "nav-open" : ""}`} aria-label="Основная навигация">
-          {links.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
+          {links.map(([label, page]) => <button key={page} className={activePage === page ? "active" : ""} onClick={() => { onNavigate(page); setOpen(false); }}>{label}</button>)}
         </nav>
         <div className="header-actions">
           <a className="header-phone" href="tel:+79000000000">+7 9000000000</a>
-          <a className="header-cta" href="#request">Связаться с нами <ArrowUpRight size={15} /></a>
+          <button className="header-cta" onClick={() => { onNavigate("production"); setOpen(false); }}>Связаться с нами <ArrowUpRight size={15} /></button>
           <button className="mobile-toggle" onClick={() => setOpen(!open)} aria-label={open ? "Закрыть меню" : "Открыть меню"}>
             {open ? <X size={21} /> : <Menu size={21} />}
           </button>
@@ -73,7 +76,6 @@ function Header() {
     </header>
   );
 }
-
 function SectionHeading({ eyebrow, title, text, dark = false }) {
   return <div className={`section-heading ${dark ? "on-dark" : ""}`}>
     <span className="eyebrow">{eyebrow}</span>
@@ -169,6 +171,7 @@ function RequestForm() {
 }
 
 function App() {
+  const [activePage, setActivePage] = useState("home");
   const [activeCategory, setActiveCategory] = useState("Все");
   const [style, setStyle] = useState("Все стили");
   const [surface, setSurface] = useState("Любая поверхность");
@@ -176,6 +179,11 @@ function App() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const navigate = (page) => {
+    setActivePage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const filtered = useMemo(() => products.filter(p =>
     (activeCategory === "Все" || p.category === activeCategory) &&
@@ -188,9 +196,10 @@ function App() {
   const resetFilters = () => { setActiveCategory("Все"); setStyle("Все стили"); setSurface("Любая поверхность"); setColor("Любой цвет"); setSearch(""); };
 
   return <div id="top">
-    <Header />
-    <main>
-      <section className="hero">
+    <Header activePage={activePage} onNavigate={navigate} />
+    <main className="tab-page" key={activePage}>
+      {activePage === "home" && <>
+        <section className="hero">
         <div className="hero-copy">
           <span className="eyebrow"><span className="eyebrow-line" /> ПРОИЗВОДСТВО МЕБЕЛЬНЫХ ФАСАДОВ</span>
           <h1>Форма, которая<br /><em>создаёт характер.</em></h1>
@@ -205,8 +214,7 @@ function App() {
           <div className="hero-stamp">F<br /><small>01</small></div>
         </div>
       </section>
-
-      <section className="intro-strip">
+        <section className="intro-strip">
         <span>МЕБЕЛЬНАЯ ФАБРИКА ЭЛИНА</span>
         <p>Продуманный внешний вид начинается с деталей.</p>
         <span>ЯБЛОНОВСКИЙ · РОССИЯ</span>
@@ -250,18 +258,27 @@ function App() {
     </div>
   </div>
 </section>
-
-      <section className="categories-section section-pad" id="materials">
+        <section className="statement-section">
+        <div className="statement-mark">“</div>
+        <span className="eyebrow">ФИЛОСОФИЯ ФАБРИКИ</span>
+        <h2>Красота — в точности.<br /><em>Характер — в деталях.</em></h2>
+        <p>Фасад задаёт настроение мебели. Поэтому важны не только цвет и форма, но и ощущение поверхности, точность линий и качество исполнения.</p>
+        <a href="#production" className="statement-link">Узнать о подходе <ArrowUpRight size={16} /></a>
+      </section>
+      </>}
+      {activePage === "materials" && <>
+        <section className="categories-section section-pad" id="materials">
         <SectionHeading eyebrow="01 / НАПРАВЛЕНИЯ" title={<>Материалы<br /><em>для вашей идеи.</em></>} text="Выберите направление, чтобы познакомиться с коллекцией фасадов и доступными решениями." />
         <div className="category-grid">
-          {categories.map((cat, i) => <button key={cat.id} className={`category-card category-${cat.tone}`} onClick={() => { setActiveCategory(cat.id); document.querySelector("#catalog")?.scrollIntoView({ behavior: "smooth" }); }}>
+          {categories.map((cat, i) => <button key={cat.id} className={`category-card category-${cat.tone}`} onClick={() => { setActiveCategory(cat.id); navigate("catalog"); }}>
             <div className="category-art"><FacadeArt tone={["ivory","sand","oak","clay","walnut","grey"][i]} variant={i} compact /></div>
             <div className="category-info"><span>{String(i + 1).padStart(2, "0")} / {cat.count}</span><h3>{cat.title}</h3><p>{cat.subtitle}</p><ArrowUpRight size={19} /></div>
           </button>)}
         </div>
       </section>
-
-      <section className="catalog-section section-pad" id="catalog">
+      </>}
+      {activePage === "catalog" && <>
+        <section className="catalog-section section-pad" id="catalog">
         <SectionHeading eyebrow="02 / КАТАЛОГ" title={<>Найдите свою<br /><em>форму и фактуру.</em></>} text="Коллекция будет постепенно пополняться. Используйте фильтры, чтобы подобрать подходящее направление." />
         <div className="catalog-toolbar">
           <div className="category-tabs">
@@ -283,16 +300,9 @@ function App() {
         {filtered.length === 0 && <div className="empty-state"><Layers3 size={28} /><h3>Ничего не найдено</h3><p>Попробуйте изменить параметры поиска.</p><button className="text-link" onClick={resetFilters}>Сбросить фильтры</button></div>}
         <p className="catalog-disclaimer">Названия, артикулы и варианты в каталоге приведены для демонстрации дизайна. Реальный ассортимент будет внесён позднее.</p>
       </section>
-
-      <section className="statement-section">
-        <div className="statement-mark">“</div>
-        <span className="eyebrow">ФИЛОСОФИЯ ФАБРИКИ</span>
-        <h2>Красота — в точности.<br /><em>Характер — в деталях.</em></h2>
-        <p>Фасад задаёт настроение мебели. Поэтому важны не только цвет и форма, но и ощущение поверхности, точность линий и качество исполнения.</p>
-        <a href="#production" className="statement-link">Узнать о подходе <ArrowUpRight size={16} /></a>
-      </section>
-
-      <section className="works-section section-pad" id="works">
+      </>}
+      {activePage === "works" && <>
+        <section className="works-section section-pad" id="works">
         <SectionHeading eyebrow="03 / ВИЗУАЛЬНЫЙ АРХИВ" title={<>Поверхности,<br /><em>которые говорят сами.</em></>} text="Здесь появятся фотографии готовых фасадов, детали фактур и примеры реализованных решений." />
         <div className="works-grid">
           <div className="work-tile work-large"><FacadeArt tone="oak" variant={1} /><span>01 / НАТУРАЛЬНАЯ ФАКТУРА</span></div>
@@ -301,8 +311,9 @@ function App() {
         </div>
         <p className="placeholder-note">Временные визуальные материалы. Собственные фотографии компании будут добавлены позже.</p>
       </section>
-
-      <section className="production-section" id="production">
+      </>}
+      {activePage === "production" && <>
+        <section className="production-section" id="production">
         <div className="production-visual"><FacadeArt tone="walnut" variant={2} /><div className="production-number">F / 01</div></div>
         <div className="production-copy">
           <span className="eyebrow">04 / ПРОИЗВОДСТВО</span>
@@ -313,27 +324,23 @@ function App() {
           <a className="production-contact" href="tel:+79000000000">Позвонить: +7 9000000000 <ArrowUpRight size={16} /></a>
         </div>
       </section>
-
-      <RequestForm />
-
-      <section className="closing-section">
-        <span className="eyebrow">МЕБЕЛЬНАЯ ФАБРИКА ЭЛИНА</span>
-        <h2>Начните с <em>формы.</em></h2>
-        <p>Изучите направления и найдите решение для своего проекта.</p>
-        <div className="closing-actions"><a className="button button-light" href="#catalog">Перейти в каталог <ArrowUpRight size={16} /></a><a className="closing-phone" href="tel:+79000000000">+7 9000000000</a></div>
-      </section>
+        <RequestForm />
+      </>}
     </main>
-
     <footer className="site-footer">
-      <div className="footer-main"><div className="footer-brand"><Logo /><p>Мебельные фасады.<br />Материалы, фактуры и характер.</p></div>
-        <div className="footer-column"><span>НАВИГАЦИЯ</span><a href="#top">Главная</a><a href="#catalog">Каталог</a><a href="#materials">Материалы</a><a href="#works">Наши работы</a><a href="#production">Производство</a></div>
-        <div className="footer-column"><span>КАТАЛОГ</span>{categories.map(c => <a key={c.id} href="#catalog" onClick={() => setActiveCategory(c.id)}>{c.title}</a>)}</div>
+      <div className="footer-main">
+        <div className="footer-brand"><Logo /><p>Мебельные фасады.<br />Материалы, фактуры и характер.</p></div>
+        <div className="footer-column"><span>НАВИГАЦИЯ</span>
+          {[
+            ["Главная","home"],["Каталог","catalog"],["Материалы","materials"],["Наши работы","works"],["Производство","production"]
+          ].map(([label,page]) => <button key={page} className="footer-nav-button" onClick={() => navigate(page)}>{label}</button>)}
+        </div>
+        <div className="footer-column"><span>КАТАЛОГ</span>{categories.map(c => <button className="footer-nav-button" key={c.id} onClick={() => { setActiveCategory(c.id); navigate("catalog"); }}>{c.title}</button>)}</div>
         <div className="footer-location"><span>ПРОИЗВОДСТВО И КОНТАКТЫ</span><strong>Цех в пгт. Яблоновский</strong><a className="footer-phone" href="tel:+79000000000">+7 9000000000</a><p>Свяжитесь с нами, чтобы обсудить ваш проект и условия сотрудничества.</p></div>
       </div>
-      <div className="footer-bottom"><span>© 2026 Мебельная фабрика Элина. Все права защищены.</span><span>Презентационная версия сайта</span><a href="#top">Наверх ↑</a></div>
+      <div className="footer-bottom"><span>© 2026 Мебельная фабрика Элина. Все права защищены.</span><span>Презентационная версия сайта</span><button className="footer-nav-button" onClick={() => navigate("home")}>На главную ↑</button></div>
     </footer>
     <ProductModal product={selected} onClose={() => setSelected(null)} />
   </div>;
 }
-
 export default App;
