@@ -194,6 +194,20 @@ function App() {
   ), [activeCategory, style, surface, color, search]);
 
   const resetFilters = () => { setActiveCategory("Все"); setStyle("Все стили"); setSurface("Любая поверхность"); setColor("Любой цвет"); setSearch(""); };
+  const activeFilterCount = [
+    activeCategory !== "Все",
+    style !== "Все стили",
+    surface !== "Любая поверхность",
+    color !== "Любой цвет",
+    search.trim() !== ""
+  ].filter(Boolean).length;
+  const modelWord = (count) => {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return "модель";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "модели";
+    return "моделей";
+  };
 
   return <div id="top">
     <Header activePage={activePage} onNavigate={navigate} />
@@ -281,19 +295,32 @@ function App() {
         <section className="catalog-section section-pad" id="catalog">
         <SectionHeading eyebrow="02 / КАТАЛОГ" title={<>Найдите свою<br /><em>форму и фактуру.</em></>} text="Коллекция будет постепенно пополняться. Используйте фильтры, чтобы подобрать подходящее направление." />
         <div className="catalog-toolbar">
-          <div className="category-tabs">
-            {["Все", ...categories.map(c => c.id)].map(c => <button key={c} className={activeCategory === c ? "active" : ""} onClick={() => setActiveCategory(c)}>{c === "Фрезерованные фасады" ? "Фрезерованные" : c}</button>)}
+          <div className="category-tabs" aria-label="Категории фасадов">
+            {["Все", ...categories.map(c => c.id)].map(c => {
+              const count = c === "Все" ? products.length : products.filter(p => p.category === c).length;
+              return <button key={c} className={activeCategory === c ? "active" : ""} aria-pressed={activeCategory === c} onClick={() => setActiveCategory(c)}>
+                <span>{c === "Фрезерованные фасады" ? "Фрезерованные" : c}</span><small>{count}</small>
+              </button>;
+            })}
           </div>
-          <button className={`filter-toggle ${filtersOpen ? "active" : ""}`} onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={16} /> Фильтры <ChevronDown size={15} /></button>
+          <button className={"filter-toggle " + (filtersOpen ? "active" : "")} onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen} aria-controls="catalog-filters">
+            <SlidersHorizontal size={16} /> Фильтры {activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>} <ChevronDown size={15} />
+          </button>
         </div>
-        <div className={`filter-panel ${filtersOpen ? "filter-visible" : ""}`}>
+        <div id="catalog-filters" className={"filter-panel " + (filtersOpen ? "filter-visible" : "")} aria-hidden={!filtersOpen}>
           <label className="search-field"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск по названию или артикулу" /></label>
           <label><span>Внешний вид</span><select value={style} onChange={e => setStyle(e.target.value)}><option>Все стили</option><option>Современный</option><option>Классический</option></select></label>
           <label><span>Поверхность</span><select value={surface} onChange={e => setSurface(e.target.value)}><option>Любая поверхность</option><option>Матовая</option><option>Глянцевая</option><option>Текстурная</option></select></label>
           <label><span>Цвет</span><select value={color} onChange={e => setColor(e.target.value)}><option>Любой цвет</option>{[...new Set(products.map(p => p.color))].map(c => <option key={c}>{c}</option>)}</select></label>
-          <button className="reset-button" onClick={resetFilters}>Сбросить</button>
+          <button className="reset-button" onClick={resetFilters}>Сбросить фильтры</button>
         </div>
-        <div className="results-line"><span>{filtered.length} демонстрационных моделей</span><span>КОЛЛЕКЦИЯ ФАБРИКИ / 2026</span></div>
+        <div className="results-line">
+          <span>Найдено: <strong>{filtered.length}</strong> {modelWord(filtered.length)}</span>
+          <div className="results-actions">
+            {activeFilterCount > 0 && <button className="clear-filters" onClick={resetFilters}>Сбросить всё <X size={13} /></button>}
+            <span>КОЛЛЕКЦИЯ ФАБРИКИ / 2026</span>
+          </div>
+        </div>
         <div className="product-grid">
           {filtered.map((p, i) => <ProductCard key={p.id} product={p} index={i} onOpen={setSelected} />)}
         </div>
