@@ -381,3 +381,18 @@ body{background:var(--milk);color:var(--ink);font-family:"DM Sans",Arial,sans-se
 @keyframes tabFade{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:1050px){.main-nav button{font-size:11.5px}}
 @media(max-width:760px){.main-nav button{font-size:14.95px}}
+
+
+/* Keep the request panel full-width beneath the Production tab */
+.request-section.section-pad{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding-top:clamp(72px,8vw,112px);
+  padding-bottom:clamp(72px,8vw,112px);
+}
+.request-section .request-layout{
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+}
