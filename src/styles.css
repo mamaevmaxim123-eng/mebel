@@ -921,7 +921,6 @@ body{font-size:16px;line-height:1.6}
 
 
 /* Избранное: аккуратная кнопка-сердце поверх карточки и фильтр в панели каталога */
-.product-card{position:relative}
 .product-card-open{
   display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;
   text-align:left;cursor:pointer;font:inherit;
@@ -958,30 +957,5 @@ body{font-size:16px;line-height:1.6}
   .favorite-toggle,.favorites-filter{transition:none!important}
 }
 
-/* Дополнительная деликатная анимация интерфейса — без изменения общей композиции */
-.main-nav button{transition:color .25s ease,background-color .25s ease}
-.main-nav button:after{transition:transform .3s var(--motion-ease),opacity .25s ease}
-.button,.header-cta,.text-link,.statement-link,.product-open{
-  transition:transform .3s var(--motion-ease),background-color .3s ease,color .3s ease,box-shadow .3s ease;
-}
-.product-card-open .product-image .facade-art{transition:transform .85s var(--motion-ease),filter .6s ease}
-.product-card:hover .product-card-open .product-image .facade-art{filter:saturate(1.045)}
-.tab-page{animation:pageSoftIn .48s var(--motion-ease) both}
-@keyframes pageSoftIn{
-  from{opacity:0;transform:translateY(8px)}
-  to{opacity:1;transform:translateY(0)}
-}
-.product-card{animation:cardSoftIn .55s var(--motion-ease) both}
-.product-card:nth-child(2){animation-delay:.045s}
-.product-card:nth-child(3){animation-delay:.09s}
-.product-card:nth-child(4){animation-delay:.135s}
-.product-card:nth-child(5){animation-delay:.18s}
-.product-card:nth-child(6){animation-delay:.225s}
-@keyframes cardSoftIn{
-  from{opacity:0;transform:translateY(12px)}
-  to{opacity:1;transform:translateY(0)}
-}
-@media(prefers-reduced-motion:reduce){
-  .tab-page,.product-card{animation:none!important}
-  .product-card-open .product-image .facade-art{transition:none!important}
-}
+/* Анимации страниц, карточек и модальных окон централизованы выше.
+   Здесь оставлены только стили избранного; новые эффекты добавлять в общий motion-блок. */
