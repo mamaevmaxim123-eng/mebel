@@ -1,0 +1,459 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowDown, ArrowRight, ArrowUpRight, Menu, X, Search, SlidersHorizontal,
+  Layers3, Sparkles, Ruler, ChevronDown, MoveUpRight, Phone
+} from "lucide-react";
+
+const categories = [
+  { id: "ПВХ", title: "Фасады ПВХ", subtitle: "Практичные решения на каждый день", tone: "sand", count: "Коллекция" },
+  { id: "Эмаль", title: "Фасады эмаль", subtitle: "Глубина цвета и безупречная поверхность", tone: "cream", count: "Коллекция" },
+  { id: "Шпон", title: "Фасады шпон", subtitle: "Естественная красота древесины", tone: "wood", count: "Коллекция" },
+  { id: "Фрезерованные фасады", title: "Фрезерованные", subtitle: "Рельеф, линии и выразительные детали", tone: "clay", count: "Коллекция" },
+  { id: "Массив дерева", title: "Массив дерева", subtitle: "Натуральный материал и характер", tone: "oak", count: "Коллекция" },
+  { id: "Другие", title: "Другие решения", subtitle: "Новые материалы и индивидуальные идеи", tone: "stone", count: "Развиваем ассортимент" },
+];
+
+const products = [
+  { id: 1, name: "Линия 01", article: "PV-001", category: "ПВХ", style: "Современный", surface: "Матовая", color: "Молочный", tone: "ivory", description: "Лаконичный фасад с ровной поверхностью. Универсальная основа для спокойных современных интерьеров." },
+  { id: 2, name: "Классика 02", article: "EM-014", category: "Эмаль", style: "Классический", surface: "Матовая", color: "Песочный", tone: "sand", description: "Сдержанная классическая геометрия и мягкий оттенок. Подходит для проектов с вниманием к деталям." },
+  { id: 3, name: "Натура 03", article: "SH-008", category: "Шпон", style: "Современный", surface: "Текстурная", color: "Дуб", tone: "oak", description: "Выразительный древесный рисунок и естественная фактура шпона." },
+  { id: 4, name: "Ритм 04", article: "FR-022", category: "Фрезерованные фасады", style: "Современный", surface: "Матовая", color: "Графит", tone: "graphite", description: "Ритмичный рельефный рисунок, который добавляет фасаду глубину и характер." },
+  { id: 5, name: "Софт 05", article: "PV-019", category: "ПВХ", style: "Современный", surface: "Матовая", color: "Оливковый", tone: "olive", description: "Современный цвет и спокойная поверхность для выразительных мебельных композиций." },
+  { id: 6, name: "Вуд 06", article: "MS-003", category: "Массив дерева", style: "Классический", surface: "Текстурная", color: "Орех", tone: "walnut", description: "Фасад из массива дерева с акцентом на натуральную текстуру." },
+  { id: 7, name: "Контур 07", article: "FR-031", category: "Фрезерованные фасады", style: "Классический", surface: "Матовая", color: "Белый", tone: "white", description: "Аккуратная рамочная геометрия для классических и переходных интерьеров." },
+  { id: 8, name: "Элемент 08", article: "OT-002", category: "Другие", style: "Современный", surface: "Глянцевая", color: "Тёмный", tone: "espresso", description: "Пример карточки для будущих материалов и новых направлений ассортимента." },
+  { id: 9, name: "Тактильность 09", article: "EM-025", category: "Эмаль", style: "Современный", surface: "Глянцевая", color: "Тёплый серый", tone: "grey", description: "Чистая геометрия и выразительный цвет для современного проекта." },
+];
+
+const PAGES = ["home", "catalog", "materials", "works", "production"];
+
+// Заголовок вкладки браузера для каждой страницы (важно для истории, закладок и поисковиков).
+const PAGE_TITLES = {
+  home: "Мебельная фабрика Элина — производство мебельных фасадов",
+  catalog: "Каталог фасадов — Мебельная фабрика Элина",
+  materials: "Материалы для фасадов — Мебельная фабрика Элина",
+  works: "Наши работы — Мебельная фабрика Элина",
+  production: "Производство и заявка — Мебельная фабрика Элина",
+};
+
+// Страница хранится в hash (#/catalog), поэтому работают кнопки «Назад», обновление страницы и прямые ссылки.
+const pageFromHash = () => {
+  const page = window.location.hash.replace(/^#\/?/, "");
+  return PAGES.includes(page) ? page : "home";
+};
+
+function FacadeArt({ tone = "ivory", variant = 0, compact = false, caption = false }) {
+  return (
+    <div className={`facade-art art-${tone} ${compact ? "art-compact" : ""} art-v${variant % 3}`} aria-hidden="true">
+      <div className="art-wall" />
+      <div className="art-shadow" />
+      <div className="art-panel">
+        <div className="art-inner">
+          {variant % 3 === 1 && <div className="art-lines"><i /><i /><i /><i /></div>}
+          {variant % 3 === 2 && <div className="art-frame"><span /></div>}
+        </div>
+      </div>
+      {caption && <span className="art-caption">МЕБЕЛЬНАЯ ФАБРИКА ЭЛИНА</span>}
+    </div>
+  );
+}
+
+function Logo() {
+  return <a className="logo" href="#/home" aria-label="Мебельная фабрика Элина — на главную">
+    <span className="logo-mark"><i /><i /><i /></span>
+    <span className="logo-word">Элина<span>.</span><small>МЕБЕЛЬНАЯ ФАБРИКА</small></span>
+  </a>;
+}
+
+
+function Header({ activePage, onNavigate }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [activePage]);
+  const links = [
+    ["Главная", "home"], ["Каталог", "catalog"], ["Материалы", "materials"],
+    ["Наши работы", "works"], ["Производство", "production"]
+  ];
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <button className="logo logo-button" onClick={() => { onNavigate("home"); setOpen(false); }} aria-label="На главную">
+          <span className="logo-mark"><i /><i /><i /></span>
+          <span className="logo-word">Элина<span>.</span><small>МЕБЕЛЬНАЯ ФАБРИКА</small></span>
+        </button>
+        <nav className={`main-nav ${open ? "nav-open" : ""}`} aria-label="Основная навигация">
+          {links.map(([label, page]) => <button key={page} className={activePage === page ? "active" : ""} onClick={() => { onNavigate(page); setOpen(false); }}>{label}</button>)}
+        </nav>
+        <div className="header-actions">
+          <a className="header-phone" href="tel:+79000000000">+7 9000000000</a>
+          <button className="header-cta" onClick={() => { onNavigate("production", "request"); setOpen(false); }}>Связаться с нами <ArrowUpRight size={15} /></button>
+          <a className="header-call" href="tel:+79000000000" aria-label="Позвонить: +7 9000000000"><Phone size={19} /></a>
+          <button className="mobile-toggle" onClick={() => setOpen(!open)} aria-label={open ? "Закрыть меню" : "Открыть меню"} aria-expanded={open}>
+            {open ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+// as="h1" — для главного заголовка страницы (на каждой странице должен быть ровно один h1).
+function SectionHeading({ eyebrow, title, text, dark = false, as: Heading = "h2" }) {
+  return <div className={`section-heading ${dark ? "on-dark" : ""}`}>
+    <span className="eyebrow">{eyebrow}</span>
+    <div className="heading-row"><Heading>{title}</Heading>{text && <p>{text}</p>}</div>
+  </div>;
+}
+
+function ProductCard({ product, onOpen }) {
+  return <button className="product-card" onClick={() => onOpen(product)}>
+    <div className="product-image"><FacadeArt tone={product.tone} variant={product.id} compact />
+      <span className="product-category">{product.category}</span>
+      <span className="product-open"><ArrowUpRight size={18} /></span>
+    </div>
+    <div className="product-meta"><div><h3>{product.name}</h3><span>Артикул: {product.article}</span></div><span className="product-arrow"><ArrowRight size={17} /></span></div>
+    <div className="product-specs"><span>{product.surface}</span><i /> <span>{product.color}</span></div>
+  </button>;
+}
+
+function ProductModal({ product, onClose }) {
+  const closeRef = useRef(null);
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    if (!product) return undefined;
+    const opener = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") { onClose(); return; }
+      if (event.key !== "Tab") return;
+      // Фокус-ловушка: Tab / Shift+Tab ходят по кругу внутри окна и не уходят на страницу под ним.
+      const dialog = dialogRef.current;
+      const items = dialog ? dialog.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])") : [];
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (!dialog.contains(active)) { event.preventDefault(); first.focus(); }
+      else if (event.shiftKey && active === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
+    };
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, [product, onClose]);
+
+  if (!product) return null;
+  return <div className="modal-backdrop" onClick={onClose}>
+    <div ref={dialogRef} className="product-modal" role="dialog" aria-modal="true" aria-label={product.name} onClick={e => e.stopPropagation()}>
+      <button ref={closeRef} className="modal-close" onClick={onClose} aria-label="Закрыть"><X /></button>
+      <div className="modal-image"><FacadeArt tone={product.tone} variant={product.id} /></div>
+      <div className="modal-content">
+        <span className="eyebrow">{product.category}</span>
+        <h2>{product.name}</h2>
+        <span className="modal-article">Артикул: {product.article}</span>
+        <p>{product.description}</p>
+        <dl><div><dt>Поверхность</dt><dd>{product.surface}</dd></div><div><dt>Цвет-пример</dt><dd>{product.color}</dd></div><div><dt>Стиль</dt><dd>{product.style}</dd></div></dl>
+        <p className="modal-note">Это демонстрационная модель каталога. Фактические характеристики и фотографии будут добавлены после уточнения ассортимента.</p>
+        <button className="button button-dark" onClick={onClose}>Вернуться в каталог <ArrowRight size={16} /></button>
+      </div>
+    </div>
+  </div>;
+}
+
+function RequestForm() {
+  const [form, setForm] = useState({ name: "", phone: "", material: "", comment: "" });
+  const [checked, setChecked] = useState(false);
+  const [phoneError, setPhoneError] = useState(false);
+
+  const update = (event) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setChecked(false);
+    if (name === "phone") setPhoneError(false);
+  };
+
+  const submit = (event) => {
+    event.preventDefault();
+    const digits = form.phone.replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 15 || /[^\d\s()+-]/.test(form.phone)) {
+      setPhoneError(true);
+      setChecked(false);
+      return;
+    }
+    setChecked(true);
+  };
+
+  return (
+    <section className="request-section section-pad" id="request">
+      <div className="request-layout">
+        <div className="request-copy">
+          <span className="eyebrow">ОБСУДИМ ВАШ ПРОЕКТ</span>
+          <h2>Узнайте <em>стоимость.</em></h2>
+          <p>Расскажите, какие фасады вам интересны. Мы сможем обсудить материалы, варианты исполнения и детали вашего проекта.</p>
+          <div className="request-contact">
+            <span>МОЖНО СВЯЗАТЬСЯ НАПРЯМУЮ</span>
+            <a href="tel:+79000000000">+7 9000000000 <ArrowUpRight size={16} /></a>
+          </div>
+        </div>
+
+        <form className="request-form" onSubmit={submit}>
+          <label>
+            <span>Ваше имя</span>
+            <input name="name" value={form.name} onChange={update} placeholder="Как к вам обращаться" required />
+          </label>
+          <label>
+            <span>Номер телефона</span>
+            <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={update} placeholder="+7 (___) ___-__-__" aria-invalid={phoneError} aria-describedby={phoneError ? "phone-error" : undefined} required />
+            {phoneError && <small id="phone-error" className="field-error" role="alert">Введите корректный номер телефона, например +7 900 000-00-00</small>}
+          </label>
+          <label>
+            <span>Интересующий материал</span>
+            <select name="material" value={form.material} onChange={update} required>
+              <option value="">Выберите материал</option>
+              {categories.map((category) => <option key={category.id} value={category.id}>{category.title}</option>)}
+              <option value="Пока не определился">Пока не определился</option>
+            </select>
+          </label>
+          <label>
+            <span>Комментарий к проекту</span>
+            <textarea name="comment" value={form.comment} onChange={update} placeholder="Размеры, количество или пожелания — если уже знаете" rows="4" />
+          </label>
+          <button className="button button-dark request-submit" type="submit">Подготовить заявку <ArrowUpRight size={16} /></button>
+          {checked && <p className="request-status" role="status">Поля заполнены. Отправка заявок пока не подключена — следующим шагом настроим получение заявок.</p>}
+          <p className="request-privacy">Нажимая кнопку, вы подтверждаете, что указали корректные контактные данные.</p>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  const [activePage, setActivePage] = useState(pageFromHash);
+  const pendingScroll = useRef(null);
+  const [activeCategory, setActiveCategory] = useState("Все");
+  const [style, setStyle] = useState("Все стили");
+  const [surface, setSurface] = useState("Любая поверхность");
+  const [color, setColor] = useState("Любой цвет");
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const scrollToTarget = () => {
+    const id = pendingScroll.current;
+    pendingScroll.current = null;
+    const element = id ? document.getElementById(id) : null;
+    if (element) element.scrollIntoView({ behavior: "smooth", block: "start" });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Синхронизация с адресной строкой: «Назад»/«Вперёд» и ручное изменение hash.
+  useEffect(() => {
+    const onHashChange = () => setActivePage(pageFromHash());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => { scrollToTarget(); }, [activePage]);
+  useEffect(() => { document.title = PAGE_TITLES[activePage]; }, [activePage]);
+
+  const navigate = (page, sectionId = null) => {
+    pendingScroll.current = sectionId;
+    if (page === activePage) { scrollToTarget(); return; }
+    window.location.hash = `/${page}`;
+  };
+
+  const closeModal = useCallback(() => setSelected(null), []);
+
+  const query = search.trim().toLowerCase();
+  const filtered = useMemo(() => products.filter(p =>
+    (activeCategory === "Все" || p.category === activeCategory) &&
+    (style === "Все стили" || p.style === style) &&
+    (surface === "Любая поверхность" || p.surface === surface) &&
+    (color === "Любой цвет" || p.color === color) &&
+    `${p.name} ${p.article} ${p.category} ${p.color}`.toLowerCase().includes(query)
+  ), [activeCategory, style, surface, color, query]);
+
+  const resetFilters = () => { setActiveCategory("Все"); setStyle("Все стили"); setSurface("Любая поверхность"); setColor("Любой цвет"); setSearch(""); };
+  // Переход в каталог из «Материалов»/футера: выбираем категорию и сбрасываем скрытые фильтры.
+  const openCategory = (id) => { resetFilters(); setActiveCategory(id); navigate("catalog"); };
+  const activeFilterCount = [
+    activeCategory !== "Все",
+    style !== "Все стили",
+    surface !== "Любая поверхность",
+    color !== "Любой цвет",
+    search.trim() !== ""
+  ].filter(Boolean).length;
+  const modelWord = (count) => {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return "модель";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "модели";
+    return "моделей";
+  };
+
+  return <div id="top">
+    <Header activePage={activePage} onNavigate={navigate} />
+    <main className="tab-page" key={activePage}>
+      {activePage === "home" && <>
+        <section className="hero">
+        <div className="hero-copy">
+          <span className="eyebrow"><span className="eyebrow-line" /> ПРОИЗВОДСТВО МЕБЕЛЬНЫХ ФАСАДОВ</span>
+          <h1>Форма, которая<br /><em>создаёт характер.</em></h1>
+          <p>Мебельные фасады для пространств, в которых важна каждая деталь. Материалы, фактуры и решения для вашего проекта.</p>
+          <div className="hero-actions"><a className="button button-dark" href="#/catalog">Смотреть каталог <ArrowUpRight size={16} /></a><a className="text-link" href="#/production">О производстве <ArrowDown size={15} /></a></div>
+          <div className="hero-footnote"><span>01 / 06</span><span className="hero-footnote-line" /><span>МАТЕРИАЛЫ · ФАКТУРЫ · ФОРМА</span></div>
+        </div>
+        <div className="hero-visual">
+          <div className="hero-visual-main"><FacadeArt tone="sand" variant={2} caption /></div>
+          <div className="hero-side-note">FORM<br />FOLLOWS<br />DETAIL</div>
+          <div className="hero-image-label"><span>COLLECTION</span><strong>Материалы и поверхности</strong></div>
+          <div className="hero-stamp">F<br /><small>01</small></div>
+        </div>
+      </section>
+        <section className="intro-strip">
+        <span>МЕБЕЛЬНАЯ ФАБРИКА ЭЛИНА</span>
+        <p>Продуманный внешний вид начинается с деталей.</p>
+        <span>ЯБЛОНОВСКИЙ · РОССИЯ</span>
+      </section>
+      <section className="advantages-section section-pad" id="advantages">
+  <div className="section-heading">
+    <span className="eyebrow">ПОЧЕМУ ВЫБИРАЮТ НАС</span>
+    <div className="heading-row">
+      <h2>Наши <em>преимущества.</em></h2>
+      <p>Создаём мебельные фасады, уделяя внимание материалам, форме и деталям.</p>
+    </div>
+  </div>
+
+  <div className="advantages-grid">
+    <div className="advantage-card">
+      <span>01</span>
+      <Layers3 size={28} />
+      <h3>Разнообразие материалов</h3>
+      <p>ПВХ, эмаль, шпон, массив дерева и фрезерованные фасады.</p>
+    </div>
+
+    <div className="advantage-card">
+      <span>02</span>
+      <Ruler size={28} />
+      <h3>Для разных проектов</h3>
+      <p>Решения для частных интерьеров и мебельных производств.</p>
+    </div>
+
+    <div className="advantage-card">
+      <span>03</span>
+      <Sparkles size={28} />
+      <h3>Собственное производство</h3>
+      <p>Наш производственный цех находится в пгт. Яблоновский.</p>
+    </div>
+
+    <div className="advantage-card">
+      <span>04</span>
+      <ArrowUpRight size={28} />
+      <h3>Развитие ассортимента</h3>
+      <p>Постоянно расширяем коллекцию материалов и вариантов фасадов.</p>
+    </div>
+  </div>
+</section>
+        <section className="statement-section">
+        <div className="statement-mark" aria-hidden="true">“</div>
+        <span className="eyebrow">ФИЛОСОФИЯ ФАБРИКИ</span>
+        <h2>Красота — в точности.<br /><em>Характер — в деталях.</em></h2>
+        <p>Фасад задаёт настроение мебели. Поэтому важны не только цвет и форма, но и ощущение поверхности, точность линий и качество исполнения.</p>
+        <button type="button" className="statement-link" onClick={() => navigate("production")}>Узнать о подходе <ArrowUpRight size={16} /></button>
+      </section>
+      </>}
+      {activePage === "materials" && <>
+        <section className="categories-section section-pad" id="materials">
+        <SectionHeading as="h1" eyebrow="01 / НАПРАВЛЕНИЯ" title={<>Материалы<br /><em>для вашей идеи.</em></>} text="Выберите направление, чтобы познакомиться с коллекцией фасадов и доступными решениями." />
+        <div className="category-grid">
+          {categories.map((cat, i) => <button key={cat.id} className={`category-card category-${cat.tone}`} onClick={() => openCategory(cat.id)}>
+            <div className="category-art"><FacadeArt tone={["ivory","sand","oak","clay","walnut","grey"][i]} variant={i} compact /></div>
+            <div className="category-info"><span>{String(i + 1).padStart(2, "0")} / {cat.count}</span><h3>{cat.title}</h3><p>{cat.subtitle}</p><ArrowUpRight size={19} /></div>
+          </button>)}
+        </div>
+      </section>
+      </>}
+      {activePage === "catalog" && <>
+        <section className="catalog-section section-pad" id="catalog">
+        <SectionHeading as="h1" eyebrow="02 / КАТАЛОГ" title={<>Найдите свою<br /><em>форму и фактуру.</em></>} text="Коллекция будет постепенно пополняться. Используйте фильтры, чтобы подобрать подходящее направление." />
+        <div className="catalog-toolbar">
+          <div className="category-tabs" aria-label="Категории фасадов">
+            {["Все", ...categories.map(c => c.id)].map(c => {
+              const count = c === "Все" ? products.length : products.filter(p => p.category === c).length;
+              return <button key={c} className={activeCategory === c ? "active" : ""} aria-pressed={activeCategory === c} onClick={() => setActiveCategory(c)}>
+                <span>{c === "Фрезерованные фасады" ? "Фрезерованные" : c}</span><small>{count}</small>
+              </button>;
+            })}
+          </div>
+          <button className={"filter-toggle " + (filtersOpen ? "active" : "")} onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen} aria-controls="catalog-filters">
+            <SlidersHorizontal size={16} /> Фильтры {activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>} <ChevronDown size={15} />
+          </button>
+        </div>
+        <div id="catalog-filters" className={"filter-panel " + (filtersOpen ? "filter-visible" : "")} aria-hidden={!filtersOpen}>
+          <label className="search-field"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск по названию или артикулу" /></label>
+          <label><span>Внешний вид</span><select value={style} onChange={e => setStyle(e.target.value)}><option>Все стили</option><option>Современный</option><option>Классический</option></select></label>
+          <label><span>Поверхность</span><select value={surface} onChange={e => setSurface(e.target.value)}><option>Любая поверхность</option><option>Матовая</option><option>Глянцевая</option><option>Текстурная</option></select></label>
+          <label><span>Цвет</span><select value={color} onChange={e => setColor(e.target.value)}><option>Любой цвет</option>{[...new Set(products.map(p => p.color))].map(c => <option key={c}>{c}</option>)}</select></label>
+          <button className="reset-button" onClick={resetFilters}>Сбросить фильтры</button>
+        </div>
+        <div className="results-line">
+          <span>Найдено: <strong>{filtered.length}</strong> {modelWord(filtered.length)}</span>
+          <div className="results-actions">
+            {activeFilterCount > 0 && <button className="clear-filters" onClick={resetFilters}>Сбросить всё <X size={13} /></button>}
+            <span>КОЛЛЕКЦИЯ ФАБРИКИ / 2026</span>
+          </div>
+        </div>
+        <div className="product-grid">
+          {filtered.map((p) => <ProductCard key={p.id} product={p} onOpen={setSelected} />)}
+        </div>
+        {filtered.length === 0 && <div className="empty-state"><Layers3 size={28} /><h3>Ничего не найдено</h3><p>Попробуйте изменить параметры поиска.</p><button className="text-link" onClick={resetFilters}>Сбросить фильтры</button></div>}
+        <p className="catalog-disclaimer">Названия, артикулы и варианты в каталоге приведены для демонстрации дизайна. Реальный ассортимент будет внесён позднее.</p>
+      </section>
+      </>}
+      {activePage === "works" && <>
+        <section className="works-section section-pad" id="works">
+        <SectionHeading as="h1" eyebrow="03 / ВИЗУАЛЬНЫЙ АРХИВ" title={<>Поверхности,<br /><em>которые говорят сами.</em></>} text="Здесь появятся фотографии готовых фасадов, детали фактур и примеры реализованных решений." />
+        <div className="works-grid">
+          <div className="work-tile work-large"><FacadeArt tone="oak" variant={1} /><span>01 / НАТУРАЛЬНАЯ ФАКТУРА</span></div>
+          <div className="work-tile"><FacadeArt tone="olive" variant={0} /><span>02 / ЦВЕТ И ПОВЕРХНОСТЬ</span></div>
+          <div className="work-tile"><FacadeArt tone="graphite" variant={2} /><span>03 / ГЕОМЕТРИЯ ФАСАДА</span></div>
+        </div>
+        <p className="placeholder-note">Временные визуальные материалы. Собственные фотографии компании будут добавлены позже.</p>
+      </section>
+      </>}
+      {activePage === "production" && <>
+        <section className="production-section" id="production">
+        <div className="production-visual"><FacadeArt tone="walnut" variant={2} /><div className="production-number" aria-hidden="true">F / 01</div></div>
+        <div className="production-copy">
+          <span className="eyebrow">04 / ПРОИЗВОДСТВО</span>
+          <h1>Внимание<br />к каждой <em>детали.</em></h1>
+          <p>Мебельная фабрика Элина — производство мебельных фасадов. Здесь будут представлены материалы, направления ассортимента и возможности производства.</p>
+          <div className="production-points"><div><Sparkles size={18} /><span>Разнообразие материалов и отделок</span></div><div><Ruler size={18} /><span>Решения для разных мебельных проектов</span></div><div><Layers3 size={18} /><span>Внимание к форме и фактуре</span></div></div>
+          <div className="workshop"><span className="workshop-icon"><MoveUpRight size={18} /></span><div><small>НАШЕ ПРОИЗВОДСТВО</small><strong>Цех в пгт. Яблоновский</strong></div></div>
+          <a className="production-contact" href="tel:+79000000000">Позвонить: +7 9000000000 <ArrowUpRight size={16} /></a>
+        </div>
+      </section>
+        <RequestForm />
+      </>}
+    </main>
+    <footer className="site-footer">
+      <div className="footer-main">
+        <div className="footer-brand"><Logo /><p>Мебельные фасады.<br />Материалы, фактуры и характер.</p></div>
+        <div className="footer-column"><span>НАВИГАЦИЯ</span>
+          {[
+            ["Главная","home"],["Каталог","catalog"],["Материалы","materials"],["Наши работы","works"],["Производство","production"]
+          ].map(([label,page]) => <button key={page} className="footer-nav-button" onClick={() => navigate(page)}>{label}</button>)}
+        </div>
+        <div className="footer-column"><span>КАТАЛОГ</span>{categories.map(c => <button className="footer-nav-button" key={c.id} onClick={() => openCategory(c.id)}>{c.title}</button>)}</div>
+        <div className="footer-location"><span>ПРОИЗВОДСТВО И КОНТАКТЫ</span><strong>Цех в пгт. Яблоновский</strong><a className="footer-phone" href="tel:+79000000000">+7 9000000000</a><p>Свяжитесь с нами, чтобы обсудить ваш проект и условия сотрудничества.</p></div>
+      </div>
+      <div className="footer-bottom"><span>© 2026 Мебельная фабрика Элина. Все права защищены.</span><span>Презентационная версия сайта</span><button className="footer-nav-button" onClick={() => navigate("home")}>На главную ↑</button></div>
+    </footer>
+    <ProductModal product={selected} onClose={closeModal} />
+  </div>;
+}
+export default App;
