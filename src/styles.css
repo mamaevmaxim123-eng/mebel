@@ -918,3 +918,70 @@ body{font-size:16px;line-height:1.6}
 @media(max-width:760px){
   .product-modal{max-height:calc(100vh - 24px);overflow-y:auto}
 }
+
+
+/* Избранное: аккуратная кнопка-сердце поверх карточки и фильтр в панели каталога */
+.product-card{position:relative}
+.product-card-open{
+  display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;
+  text-align:left;cursor:pointer;font:inherit;
+}
+.product-card-open:focus-visible{outline:2px solid #a98460;outline-offset:4px}
+.favorite-toggle{
+  position:absolute;z-index:4;top:14px;right:14px;width:39px;height:39px;
+  display:grid;place-items:center;border:1px solid rgba(64,56,47,.12);border-radius:50%;
+  background:rgba(250,248,244,.92);color:#62584e;cursor:pointer;
+  transition:transform .28s var(--motion-ease),background-color .25s ease,color .25s ease,box-shadow .25s ease;
+}
+.favorite-toggle:hover{transform:scale(1.09);box-shadow:0 5px 16px rgba(55,43,30,.12)}
+.favorite-toggle.is-favorite{background:#8a6644;color:#fff;border-color:#8a6644}
+.catalog-toolbar-actions{display:flex;align-items:center;gap:12px}
+.favorites-filter{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;
+  padding:0 15px;border:1px solid var(--line);background:transparent;color:#62584e;
+  font:inherit;font-size:13px;cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease;
+}
+.favorites-filter span{
+  display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;
+  border-radius:50%;background:#e8dfd3;color:#6b5947;font-size:11px;
+}
+.favorites-filter:hover,.favorites-filter.active{background:#40382f;border-color:#40382f;color:#f8f5ef}
+.favorites-filter.active span{background:#d7c5ae;color:#40382f}
+.product-card-open .product-image{overflow:hidden}
+@media(max-width:760px){
+  .catalog-toolbar{align-items:flex-start;flex-wrap:wrap}
+  .catalog-toolbar-actions{width:100%;justify-content:space-between}
+  .favorites-filter,.filter-toggle{min-height:40px;padding:0 11px;font-size:12px}
+  .favorite-toggle{top:10px;right:10px;width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .favorite-toggle,.favorites-filter{transition:none!important}
+}
+
+/* Дополнительная деликатная анимация интерфейса — без изменения общей композиции */
+.main-nav button{transition:color .25s ease,background-color .25s ease}
+.main-nav button:after{transition:transform .3s var(--motion-ease),opacity .25s ease}
+.button,.header-cta,.text-link,.statement-link,.product-open{
+  transition:transform .3s var(--motion-ease),background-color .3s ease,color .3s ease,box-shadow .3s ease;
+}
+.product-card-open .product-image .facade-art{transition:transform .85s var(--motion-ease),filter .6s ease}
+.product-card:hover .product-card-open .product-image .facade-art{filter:saturate(1.045)}
+.tab-page{animation:pageSoftIn .48s var(--motion-ease) both}
+@keyframes pageSoftIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.product-card{animation:cardSoftIn .55s var(--motion-ease) both}
+.product-card:nth-child(2){animation-delay:.045s}
+.product-card:nth-child(3){animation-delay:.09s}
+.product-card:nth-child(4){animation-delay:.135s}
+.product-card:nth-child(5){animation-delay:.18s}
+.product-card:nth-child(6){animation-delay:.225s}
+@keyframes cardSoftIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .tab-page,.product-card{animation:none!important}
+  .product-card-open .product-image .facade-art{transition:none!important}
+}
