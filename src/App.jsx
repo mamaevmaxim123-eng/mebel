@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Menu, X, Search, SlidersHorizontal,
-  Layers3, Sparkles, Ruler, ChevronDown, MoveUpRight, Phone
+  Layers3, Sparkles, Ruler, ChevronDown, MoveUpRight, Phone, Heart
 } from "lucide-react";
 
 const categories = [
@@ -107,16 +107,24 @@ function SectionHeading({ eyebrow, title, text, dark = false, as: Heading = "h2"
   </div>;
 }
 
-function ProductCard({ product, onOpen, isSelected }) {
-  return <button className="product-card" onClick={() => onOpen(product)}>
-    <div className="product-image"><FacadeArt tone={product.tone} variant={product.id} compact />
-      <span className="product-category">{product.category}</span>
-      {isSelected && <span className="product-selected">В заявке</span>}
-      <span className="product-open"><ArrowUpRight size={18} /></span>
-    </div>
-    <div className="product-meta"><div><h3>{product.name}</h3><span>Артикул: {product.article}</span></div><span className="product-arrow"><ArrowRight size={17} /></span></div>
-    <div className="product-specs"><span>{product.surface}</span><i /> <span>{product.color}</span></div>
-  </button>;
+function ProductCard({ product, onOpen, isSelected, isFavorite, onToggleFavorite }) {
+  return <article className="product-card">
+    <button className="product-card-open" onClick={() => onOpen(product)} aria-label={"Подробнее: " + product.name}>
+      <div className="product-image"><FacadeArt tone={product.tone} variant={product.id} compact />
+        <span className="product-category">{product.category}</span>
+        {isSelected && <span className="product-selected">В заявке</span>}
+        <span className="product-open"><ArrowUpRight size={18} /></span>
+      </div>
+      <div className="product-meta"><div><h3>{product.name}</h3><span>Артикул: {product.article}</span></div><span className="product-arrow"><ArrowRight size={17} /></span></div>
+      <div className="product-specs"><span>{product.surface}</span><i /> <span>{product.color}</span></div>
+    </button>
+    <button type="button" className={"favorite-toggle " + (isFavorite ? "is-favorite" : "")}
+      onClick={() => onToggleFavorite(product.id)}
+      aria-label={(isFavorite ? "Убрать из избранного: " : "Добавить в избранное: ") + product.name}
+      aria-pressed={isFavorite}>
+      <Heart size={17} fill={isFavorite ? "currentColor" : "none"} />
+    </button>
+  </article>;
 }
 
 function ProductModal({ product, onClose, onAdd, isAdded }) {
@@ -296,6 +304,13 @@ function App() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
   const [selectedProductIds, setSelectedProductIds] = useState([]);
+  const [favoriteIds, setFavoriteIds] = useState(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("elina-favorite-products") || "[]");
+      return Array.isArray(saved) ? saved.filter(id => products.some(product => product.id === id)) : [];
+    } catch { return []; }
+  });
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const scrollToTarget = () => {
@@ -315,6 +330,14 @@ function App() {
 
   useEffect(() => { scrollToTarget(); }, [activePage]);
   useEffect(() => { document.title = PAGE_TITLES[activePage]; }, [activePage]);
+  useEffect(() => {
+    try { window.localStorage.setItem("elina-favorite-products", JSON.stringify(favoriteIds)); }
+    catch { /* Избранное продолжит работать до закрытия вкладки, если хранилище недоступно. */ }
+  }, [favoriteIds]);
+
+  const toggleFavorite = (id) => setFavoriteIds(previous =>
+    previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]
+  );
 
   const navigate = (page, sectionId = null) => {
     pendingScroll.current = sectionId;
@@ -337,10 +360,11 @@ function App() {
     (style === "Все стили" || p.style === style) &&
     (surface === "Любая поверхность" || p.surface === surface) &&
     (color === "Любой цвет" || p.color === color) &&
+    (!favoritesOnly || favoriteIds.includes(p.id)) &&
     `${p.name} ${p.article} ${p.category} ${p.color}`.toLowerCase().includes(query)
-  ), [activeCategory, style, surface, color, query]);
+  ), [activeCategory, style, surface, color, query, favoritesOnly, favoriteIds]);
 
-  const resetFilters = () => { setActiveCategory("Все"); setStyle("Все стили"); setSurface("Любая поверхность"); setColor("Любой цвет"); setSearch(""); };
+  const resetFilters = () => { setActiveCategory("Все"); setStyle("Все стили"); setSurface("Любая поверхность"); setColor("Любой цвет"); setSearch(""); setFavoritesOnly(false); };
   // Переход в каталог из «Материалов»/футера: выбираем категорию и сбрасываем скрытые фильтры.
   const openCategory = (id) => { resetFilters(); setActiveCategory(id); navigate("catalog"); };
   const activeFilterCount = [
@@ -472,9 +496,14 @@ function App() {
               </button>;
             })}
           </div>
-          <button className={"filter-toggle " + (filtersOpen ? "active" : "")} onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen} aria-controls="catalog-filters">
-            <SlidersHorizontal size={16} /> Фильтры {activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>} <ChevronDown size={15} />
-          </button>
+          <div className="catalog-toolbar-actions">
+            <button type="button" className={"favorites-filter " + (favoritesOnly ? "active" : "")} onClick={() => setFavoritesOnly(!favoritesOnly)} aria-pressed={favoritesOnly}>
+              <Heart size={15} fill={favoritesOnly ? "currentColor" : "none"} /> Избранное <span>{favoriteIds.length}</span>
+            </button>
+            <button className={"filter-toggle " + (filtersOpen ? "active" : "")} onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen} aria-controls="catalog-filters">
+              <SlidersHorizontal size={16} /> Фильтры {activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>} <ChevronDown size={15} />
+            </button>
+          </div>
         </div>
         <div id="catalog-filters" className={"filter-panel " + (filtersOpen ? "filter-visible" : "")} aria-hidden={!filtersOpen}>
           <label className="search-field"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск по названию или артикулу" /></label>
@@ -491,9 +520,10 @@ function App() {
           </div>
         </div>
         <div className="product-grid">
-          {filtered.map((p) => <ProductCard key={p.id} product={p} onOpen={setSelected} isSelected={selectedProductIds.includes(p.id)} />)}
+          {filtered.map((p) => <ProductCard key={p.id} product={p} onOpen={setSelected}
+            isSelected={selectedProductIds.includes(p.id)} isFavorite={favoriteIds.includes(p.id)} onToggleFavorite={toggleFavorite} />)}
         </div>
-        {filtered.length === 0 && <div className="empty-state"><Layers3 size={28} /><h3>Ничего не найдено</h3><p>Попробуйте изменить параметры поиска.</p><button className="text-link" onClick={resetFilters}>Сбросить фильтры</button></div>}
+        {filtered.length === 0 && <div className="empty-state"><Heart size={28} /><h3>{favoritesOnly ? "В избранном пока пусто" : "Ничего не найдено"}</h3><p>{favoritesOnly ? "Нажмите на сердечко у понравившейся модели, чтобы сохранить её здесь." : "Попробуйте изменить параметры поиска."}</p><button className="text-link" onClick={resetFilters}>{favoritesOnly ? "Показать весь каталог" : "Сбросить фильтры"}</button></div>}
         <p className="catalog-disclaimer">Названия, артикулы и варианты в каталоге приведены для демонстрации дизайна. Реальный ассортимент будет внесён позднее.</p>
       </section>
       </>}
