@@ -25,7 +25,7 @@ const products = [
   { id: 9, name: "Тактильность 09", article: "EM-025", category: "Эмаль", style: "Современный", surface: "Глянцевая", color: "Тёплый серый", tone: "grey", description: "Чистая геометрия и выразительный цвет для современного проекта." },
 ];
 
-const PAGES = ["home", "catalog", "materials", "works", "production"];
+const PAGES = ["home", "catalog", "materials", "works", "production", "privacy", "notfound"];
 
 // Заголовок вкладки браузера для каждой страницы (важно для истории, закладок и поисковиков).
 const PAGE_TITLES = {
@@ -34,12 +34,15 @@ const PAGE_TITLES = {
   materials: "Материалы для фасадов — Мебельная фабрика Элина",
   works: "Наши работы — Мебельная фабрика Элина",
   production: "Производство и заявка — Мебельная фабрика Элина",
+  privacy: "Политика конфиденциальности — Мебельная фабрика Элина",
+  notfound: "Страница не найдена — Мебельная фабрика Элина",
 };
 
 // Страница хранится в hash (#/catalog), поэтому работают кнопки «Назад», обновление страницы и прямые ссылки.
 const pageFromHash = () => {
   const page = window.location.hash.replace(/^#\/?/, "");
-  return PAGES.includes(page) ? page : "home";
+  if (!page) return "home";
+  return PAGES.includes(page) ? page : "notfound";
 };
 
 function FacadeArt({ tone = "ivory", variant = 0, compact = false, caption = false }) {
@@ -103,10 +106,11 @@ function SectionHeading({ eyebrow, title, text, dark = false, as: Heading = "h2"
   </div>;
 }
 
-function ProductCard({ product, onOpen }) {
+function ProductCard({ product, onOpen, isSelected }) {
   return <button className="product-card" onClick={() => onOpen(product)}>
     <div className="product-image"><FacadeArt tone={product.tone} variant={product.id} compact />
       <span className="product-category">{product.category}</span>
+      {isSelected && <span className="product-selected">В заявке</span>}
       <span className="product-open"><ArrowUpRight size={18} /></span>
     </div>
     <div className="product-meta"><div><h3>{product.name}</h3><span>Артикул: {product.article}</span></div><span className="product-arrow"><ArrowRight size={17} /></span></div>
@@ -114,9 +118,16 @@ function ProductCard({ product, onOpen }) {
   </button>;
 }
 
-function ProductModal({ product, onClose }) {
+function ProductModal({ product, onClose, onAdd, isAdded }) {
   const closeRef = useRef(null);
   const dialogRef = useRef(null);
+  const [view, setView] = useState(0);
+  const [finishTone, setFinishTone] = useState(product?.tone || "ivory");
+
+  useEffect(() => {
+    setView(0);
+    setFinishTone(product?.tone || "ivory");
+  }, [product]);
 
   useEffect(() => {
     if (!product) return undefined;
@@ -125,7 +136,6 @@ function ProductModal({ product, onClose }) {
     const onKeyDown = (event) => {
       if (event.key === "Escape") { onClose(); return; }
       if (event.key !== "Tab") return;
-      // Фокус-ловушка: Tab / Shift+Tab ходят по кругу внутри окна и не уходят на страницу под ним.
       const dialog = dialogRef.current;
       const items = dialog ? dialog.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])") : [];
       if (items.length === 0) return;
@@ -147,26 +157,59 @@ function ProductModal({ product, onClose }) {
   }, [product, onClose]);
 
   if (!product) return null;
+  const finishOptions = [
+    { label: product.color, tone: product.tone },
+    { label: "Молочный", tone: "ivory" },
+    { label: "Песочный", tone: "sand" },
+    { label: "Дуб", tone: "oak" },
+    { label: "Оливковый", tone: "olive" },
+    { label: "Графит", tone: "graphite" },
+  ].filter((option, index, list) => list.findIndex(item => item.tone === option.tone) === index);
+  const selectedFinish = finishOptions.find(option => option.tone === finishTone) || finishOptions[0];
+
   return <div className="modal-backdrop" onClick={onClose}>
     <div ref={dialogRef} className="product-modal" role="dialog" aria-modal="true" aria-label={product.name} onClick={e => e.stopPropagation()}>
       <button ref={closeRef} className="modal-close" onClick={onClose} aria-label="Закрыть"><X /></button>
-      <div className="modal-image"><FacadeArt tone={product.tone} variant={product.id} /></div>
+      <div className="modal-image">
+        <FacadeArt tone={finishTone} variant={product.id + view} />
+        <span className="gallery-view-label">ВИЗУАЛЬНЫЙ РАКУРС 0{view + 1}</span>
+      </div>
       <div className="modal-content">
         <span className="eyebrow">{product.category}</span>
         <h2>{product.name}</h2>
         <span className="modal-article">Артикул: {product.article}</span>
         <p>{product.description}</p>
-        <dl><div><dt>Поверхность</dt><dd>{product.surface}</dd></div><div><dt>Цвет-пример</dt><dd>{product.color}</dd></div><div><dt>Стиль</dt><dd>{product.style}</dd></div></dl>
-        <p className="modal-note">Это демонстрационная модель каталога. Фактические характеристики и фотографии будут добавлены после уточнения ассортимента.</p>
-        <button className="button button-dark" onClick={onClose}>Вернуться в каталог <ArrowRight size={16} /></button>
+        <div className="modal-gallery">
+          <span className="gallery-label">Варианты изображения</span>
+          <div className="modal-thumbnails">
+            {[0, 1, 2].map(index => <button key={index} type="button" className={view === index ? "active" : ""} onClick={() => setView(index)} aria-pressed={view === index} aria-label={"Показать ракурс " + (index + 1)}>
+              <FacadeArt tone={finishTone} variant={product.id + index} compact />
+              <small>0{index + 1}</small>
+            </button>)}
+          </div>
+        </div>
+        <div className="finish-picker">
+          <span className="gallery-label">Цвет-пример: <strong>{selectedFinish.label}</strong></span>
+          <div className="finish-options">
+            {finishOptions.map(option => <button key={option.tone} type="button" className={"finish-swatch " + (finishTone === option.tone ? "active" : "")} onClick={() => setFinishTone(option.tone)} aria-label={"Выбрать цвет " + option.label} aria-pressed={finishTone === option.tone}>
+              <span className={"finish-dot art-" + option.tone} />
+            </button>)}
+          </div>
+        </div>
+        <dl><div><dt>Поверхность</dt><dd>{product.surface}</dd></div><div><dt>Стиль</dt><dd>{product.style}</dd></div></dl>
+        <p className="modal-note">Пока это демонстрационные визуализации, а не фотографии готовых изделий. Когда добавишь реальные фото, заменим ими эти ракурсы.</p>
+        <button className="button button-dark modal-add-button" onClick={() => onAdd(product)} disabled={isAdded}>
+          {isAdded ? "Уже добавлено в заявку" : "Добавить в заявку"} <ArrowUpRight size={16} />
+        </button>
       </div>
     </div>
   </div>;
 }
 
-function RequestForm() {
+function RequestForm({ selectedProducts, onRemoveSelected }) {
   const [form, setForm] = useState({ name: "", phone: "", material: "", comment: "" });
   const [checked, setChecked] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [phoneError, setPhoneError] = useState(false);
 
   const update = (event) => {
@@ -178,8 +221,8 @@ function RequestForm() {
 
   const submit = (event) => {
     event.preventDefault();
-    const digits = form.phone.replace(/\D/g, "");
-    if (digits.length < 10 || digits.length > 15 || /[^\d\s()+-]/.test(form.phone)) {
+    const digits = form.phone.replace(/\\D/g, "");
+    if (digits.length < 10 || digits.length > 15 || /[^\\d\\s()+-]/.test(form.phone)) {
       setPhoneError(true);
       setChecked(false);
       return;
@@ -201,6 +244,13 @@ function RequestForm() {
         </div>
 
         <form className="request-form" onSubmit={submit}>
+          {selectedProducts.length > 0 && <div className="request-selected">
+            <div className="request-selected-heading"><strong>Выбранные модели</strong><span>{selectedProducts.length}</span></div>
+            {selectedProducts.map(product => <div className="request-selected-item" key={product.id}>
+              <span>{product.name} <small>({product.article})</small></span>
+              <button type="button" onClick={() => onRemoveSelected(product.id)} aria-label={"Убрать " + product.name + " из заявки"}><X size={15} /></button>
+            </div>)}
+          </div>}
           <label>
             <span>Ваше имя</span>
             <input name="name" value={form.name} onChange={update} placeholder="Как к вам обращаться" required />
@@ -222,9 +272,13 @@ function RequestForm() {
             <span>Комментарий к проекту</span>
             <textarea name="comment" value={form.comment} onChange={update} placeholder="Размеры, количество или пожелания — если уже знаете" rows="4" />
           </label>
+          <label className="privacy-consent">
+            <input type="checkbox" checked={consent} onChange={event => { setConsent(event.target.checked); setChecked(false); }} required />
+            <span>Согласен на обработку персональных данных и принимаю <a href="#/privacy" target="_blank" rel="noreferrer">политику конфиденциальности</a>.</span>
+          </label>
           <button className="button button-dark request-submit" type="submit">Подготовить заявку <ArrowUpRight size={16} /></button>
-          {checked && <p className="request-status" role="status">Поля заполнены. Отправка заявок пока не подключена — следующим шагом настроим получение заявок.</p>}
-          <p className="request-privacy">Нажимая кнопку, вы подтверждаете, что указали корректные контактные данные.</p>
+          {checked && <p className="request-status" role="status">Поля заполнены. Отправка заявок пока не подключена — данные не отправлены. Следующим шагом настроим получение заявок.</p>}
+          <p className="request-privacy">Пока форма работает в демонстрационном режиме и не передаёт введённые данные на сервер.</p>
         </form>
       </div>
     </section>
@@ -240,6 +294,7 @@ function App() {
   const [color, setColor] = useState("Любой цвет");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
+  const [selectedProductIds, setSelectedProductIds] = useState([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const scrollToTarget = () => {
@@ -267,6 +322,13 @@ function App() {
   };
 
   const closeModal = useCallback(() => setSelected(null), []);
+  const selectedProducts = products.filter(product => selectedProductIds.includes(product.id));
+  const addProductToRequest = (product) => {
+    setSelectedProductIds(previous => previous.includes(product.id) ? previous : [...previous, product.id]);
+    setSelected(null);
+    navigate("production", "request");
+  };
+  const removeProductFromRequest = (id) => setSelectedProductIds(previous => previous.filter(productId => productId !== id));
 
   const query = search.trim().toLowerCase();
   const filtered = useMemo(() => products.filter(p =>
@@ -375,6 +437,26 @@ function App() {
             <div className="category-info"><span>{String(i + 1).padStart(2, "0")} / {cat.count}</span><h3>{cat.title}</h3><p>{cat.subtitle}</p><ArrowUpRight size={19} /></div>
           </button>)}
         </div>
+        <section className="materials-compare" aria-labelledby="materials-compare-title">
+          <div className="compare-heading">
+            <span className="eyebrow">ПОДБОР МАТЕРИАЛА</span>
+            <h2 id="materials-compare-title">Сравните <em>материалы.</em></h2>
+            <p>Краткий ориентир по особенностям фасадов. Итоговые характеристики зависят от конкретного покрытия, конструкции и технологии изготовления.</p>
+          </div>
+          <div className="compare-table-wrap">
+            <table className="compare-table">
+              <thead><tr><th>Материал</th><th>Стоимость</th><th>Влагостойкость</th><th>Уход</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">ПВХ</th><td>Рассчитывается по проекту</td><td>Хорошая при качественной обработке кромок</td><td>Мягкая ткань, без абразивов</td></tr>
+                <tr><th scope="row">Эмаль</th><td>Зависит от цвета и покрытия</td><td>Зависит от системы покрытия</td><td>Мягкая ткань, беречь от ударов</td></tr>
+                <tr><th scope="row">Шпон</th><td>Зависит от породы и отделки</td><td>Требует защиты от влаги</td><td>Без избытка воды</td></tr>
+                <tr><th scope="row">Массив дерева</th><td>Зависит от породы и конструкции</td><td>Чувствителен к перепадам влажности</td><td>Деликатный уход</td></tr>
+                <tr><th scope="row">Фрезерованные</th><td>Зависит от материала основы</td><td>Зависит от основы и покрытия</td><td>По материалу основы</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="compare-note">Это общие ориентиры, а не техническая спецификация конкретной модели. Точные параметры и стоимость уточняются при расчёте заказа.</p>
+        </section>
       </section>
       </>}
       {activePage === "catalog" && <>
@@ -408,7 +490,7 @@ function App() {
           </div>
         </div>
         <div className="product-grid">
-          {filtered.map((p) => <ProductCard key={p.id} product={p} onOpen={setSelected} />)}
+          {filtered.map((p) => <ProductCard key={p.id} product={p} onOpen={setSelected} isSelected={selectedProductIds.includes(p.id)} />)}
         </div>
         {filtered.length === 0 && <div className="empty-state"><Layers3 size={28} /><h3>Ничего не найдено</h3><p>Попробуйте изменить параметры поиска.</p><button className="text-link" onClick={resetFilters}>Сбросить фильтры</button></div>}
         <p className="catalog-disclaimer">Названия, артикулы и варианты в каталоге приведены для демонстрации дизайна. Реальный ассортимент будет внесён позднее.</p>
@@ -437,8 +519,33 @@ function App() {
           <a className="production-contact" href="tel:+79000000000">Позвонить: +7 9000000000 <ArrowUpRight size={16} /></a>
         </div>
       </section>
-        <RequestForm />
+        <RequestForm selectedProducts={selectedProducts} onRemoveSelected={removeProductFromRequest} />
       </>}
+      {activePage === "privacy" && <section className="privacy-page section-pad">
+        <SectionHeading as="h1" eyebrow="ИНФОРМАЦИЯ ДЛЯ ПОСЕТИТЕЛЕЙ" title={<>Политика <em>конфиденциальности.</em></>} text="Порядок работы с персональными данными на сайте мебельной фабрики «Элина»." />
+        <div className="privacy-document">
+          <p><strong>Важно:</strong> это предварительный шаблон. Перед публикацией владелец сайта должен указать полное наименование оператора, адрес и контактный email, а также проверить текст с учётом фактического порядка обработки данных.</p>
+          <h2>1. Оператор персональных данных</h2>
+          <p>Оператор: [указать полное наименование организации или ФИО индивидуального предпринимателя]. Адрес: [указать юридический адрес]. Контактный email: [указать email для обращений по вопросам персональных данных].</p>
+          <h2>2. Какие данные могут обрабатываться</h2>
+          <p>При обращении через форму пользователь может указать имя, номер телефона, интересующий материал и комментарий к проекту. Не указывайте в комментарии паспортные, платёжные и иные избыточные сведения.</p>
+          <h2>3. Цели обработки</h2>
+          <p>Данные предназначены для связи с пользователем, уточнения параметров заказа, подготовки расчёта и ответа на обращение.</p>
+          <h2>4. Передача и хранение</h2>
+          <p>Данные не должны передаваться третьим лицам, кроме случаев, предусмотренных законом или необходимых для обработки обращения с надлежащими мерами защиты. Срок хранения и порядок удаления данных оператор должен определить и указать до запуска реальной отправки заявок.</p>
+          <h2>5. Права пользователя</h2>
+          <p>Пользователь может запросить сведения об обработке своих персональных данных, потребовать уточнения, блокирования или удаления данных в случаях, предусмотренных применимым законодательством, обратившись к оператору по указанным выше контактам.</p>
+          <h2>6. Текущий режим сайта</h2>
+          <p>В текущей демонстрационной версии форма не отправляет и не сохраняет введённые данные на сервере. Перед подключением реальной отправки заявок эту политику необходимо актуализировать и настроить получение согласия пользователя.</p>
+        </div>
+        <button className="button button-dark privacy-back" onClick={() => navigate("home")}>Вернуться на главную <ArrowRight size={16} /></button>
+      </section>}
+      {activePage === "notfound" && <section className="not-found-page section-pad">
+        <span className="eyebrow">ОШИБКА 404</span>
+        <h1>Кажется, эта <em>страница потерялась.</em></h1>
+        <p>Такой страницы нет или она была перемещена. Вернитесь на главную и продолжайте знакомство с фасадами.</p>
+        <button className="button button-dark" onClick={() => navigate("home")}>На главную <ArrowRight size={16} /></button>
+      </section>}
     </main>
     <footer className="site-footer">
       <div className="footer-main">
@@ -451,9 +558,9 @@ function App() {
         <div className="footer-column"><span>КАТАЛОГ</span>{categories.map(c => <button className="footer-nav-button" key={c.id} onClick={() => openCategory(c.id)}>{c.title}</button>)}</div>
         <div className="footer-location"><span>ПРОИЗВОДСТВО И КОНТАКТЫ</span><strong>Цех в пгт. Яблоновский</strong><a className="footer-phone" href="tel:+79000000000">+7 9000000000</a><p>Свяжитесь с нами, чтобы обсудить ваш проект и условия сотрудничества.</p></div>
       </div>
-      <div className="footer-bottom"><span>© 2026 Мебельная фабрика Элина. Все права защищены.</span><span>Презентационная версия сайта</span><button className="footer-nav-button" onClick={() => navigate("home")}>На главную ↑</button></div>
+      <div className="footer-bottom"><span>© 2026 Мебельная фабрика Элина. Все права защищены.</span><button className="footer-nav-button" onClick={() => navigate("privacy")}>Политика конфиденциальности</button><span>Презентационная версия сайта</span><button className="footer-nav-button" onClick={() => navigate("home")}>На главную ↑</button></div>
     </footer>
-    <ProductModal product={selected} onClose={closeModal} />
+    <ProductModal product={selected} onClose={closeModal} onAdd={addProductToRequest} isAdded={selected ? selectedProductIds.includes(selected.id) : false} />
   </div>;
 }
 export default App;
