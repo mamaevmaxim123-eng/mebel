@@ -41,8 +41,9 @@ const PAGE_TITLES = {
 // Страница хранится в hash (#/catalog), поэтому работают кнопки «Назад», обновление страницы и прямые ссылки.
 const pageFromHash = () => {
   const page = window.location.hash.replace(/^#\/?/, "");
-  if (!page) return "home";
-  return PAGES.includes(page) ? page : "notfound";
+  if (page) return PAGES.includes(page) ? page : "notfound";
+  const path = window.location.pathname.replace(/\/+$/, "");
+  return path && path !== "/index.html" ? "notfound" : "home";
 };
 
 function FacadeArt({ tone = "ivory", variant = 0, compact = false, caption = false }) {
@@ -221,8 +222,8 @@ function RequestForm({ selectedProducts, onRemoveSelected }) {
 
   const submit = (event) => {
     event.preventDefault();
-    const digits = form.phone.replace(/\\D/g, "");
-    if (digits.length < 10 || digits.length > 15 || /[^\\d\\s()+-]/.test(form.phone)) {
+    const digits = form.phone.replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 15 || /[^\d\s()+-]/.test(form.phone)) {
       setPhoneError(true);
       setChecked(false);
       return;
