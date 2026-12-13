@@ -339,6 +339,18 @@ function App() {
     previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]
   );
 
+  // Режим избранного показывает все сохранённые модели, не ограничивая их старыми фильтрами.
+  const toggleFavoritesFilter = () => {
+    if (!favoritesOnly) {
+      setActiveCategory("Все");
+      setStyle("Все стили");
+      setSurface("Любая поверхность");
+      setColor("Любой цвет");
+      setSearch("");
+    }
+    setFavoritesOnly(value => !value);
+  };
+
   const navigate = (page, sectionId = null) => {
     pendingScroll.current = sectionId;
     if (page === activePage) { scrollToTarget(); return; }
@@ -372,7 +384,8 @@ function App() {
     style !== "Все стили",
     surface !== "Любая поверхность",
     color !== "Любой цвет",
-    search.trim() !== ""
+    search.trim() !== "",
+    favoritesOnly
   ].filter(Boolean).length;
   const modelWord = (count) => {
     const mod10 = count % 10;
@@ -497,7 +510,7 @@ function App() {
             })}
           </div>
           <div className="catalog-toolbar-actions">
-            <button type="button" className={"favorites-filter " + (favoritesOnly ? "active" : "")} onClick={() => setFavoritesOnly(!favoritesOnly)} aria-pressed={favoritesOnly}>
+            <button type="button" className={"favorites-filter " + (favoritesOnly ? "active" : "")} onClick={toggleFavoritesFilter} aria-pressed={favoritesOnly}>
               <Heart size={15} fill={favoritesOnly ? "currentColor" : "none"} /> Избранное <span>{favoriteIds.length}</span>
             </button>
             <button className={"filter-toggle " + (filtersOpen ? "active" : "")} onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen} aria-controls="catalog-filters">
