@@ -911,3 +911,10 @@ body{font-size:16px;line-height:1.6}
   .not-found-page{min-height:55vh}
 }
 @media(prefers-reduced-motion:reduce){.modal-thumbnails button,.finish-swatch{transition:none!important}}
+
+/* Product selection marker sits inside the card without shifting the layout */
+.product-card{position:relative}
+.product-selected{pointer-events:none}
+@media(max-width:760px){
+  .product-modal{max-height:calc(100vh - 24px);overflow-y:auto}
+}
