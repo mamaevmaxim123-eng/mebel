@@ -429,33 +429,37 @@ function App() {
   </div>
 
   <div className="advantages-grid">
-    <div className="advantage-card">
+    <button type="button" className="advantage-card" onClick={() => navigate("materials")} aria-label="Открыть список материалов">
       <span>01</span>
       <Layers3 size={28} />
       <h3>Разнообразие материалов</h3>
       <p>ПВХ, эмаль, шпон, массив дерева и фрезерованные фасады.</p>
-    </div>
+      <small className="advantage-action">Смотреть материалы <ArrowUpRight size={14} /></small>
+    </button>
 
-    <div className="advantage-card">
+    <button type="button" className="advantage-card" onClick={() => navigate("catalog")} aria-label="Открыть каталог для разных проектов">
       <span>02</span>
       <Ruler size={28} />
       <h3>Для разных проектов</h3>
       <p>Решения для частных интерьеров и мебельных производств.</p>
-    </div>
+      <small className="advantage-action">Перейти в каталог <ArrowUpRight size={14} /></small>
+    </button>
 
-    <div className="advantage-card">
+    <button type="button" className="advantage-card" onClick={() => navigate("production")} aria-label="Подробнее о собственном производстве">
       <span>03</span>
       <Sparkles size={28} />
       <h3>Собственное производство</h3>
       <p>Наш производственный цех находится в пгт. Яблоновский.</p>
-    </div>
+      <small className="advantage-action">О производстве <ArrowUpRight size={14} /></small>
+    </button>
 
-    <div className="advantage-card">
+    <button type="button" className="advantage-card" onClick={() => navigate("catalog")} aria-label="Посмотреть ассортимент">
       <span>04</span>
       <ArrowUpRight size={28} />
       <h3>Развитие ассортимента</h3>
       <p>Постоянно расширяем коллекцию материалов и вариантов фасадов.</p>
-    </div>
+      <small className="advantage-action">Посмотреть ассортимент <ArrowUpRight size={14} /></small>
+    </button>
   </div>
 </section>
         <section className="statement-section">
@@ -552,8 +556,7 @@ function App() {
       </section>
       </>}
       {activePage === "production" && <>
-        <section className="production-section" id="production">
-        <div className="production-visual"><FacadeArt tone="walnut" variant={2} /><div className="production-number" aria-hidden="true">F / 01</div></div>
+        <section className="production-section production-section-no-photo" id="production">
         <div className="production-copy">
           <span className="eyebrow">04 / ПРОИЗВОДСТВО</span>
           <h1>Внимание<br />к каждой <em>детали.</em></h1>
